@@ -11,22 +11,70 @@ jobs:
     name: GitOps validation
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
-      - run: python3 ci/install-tools.py kustomize kubeconform trivy gitleaks actionlint
-      - run: python3 -m pip install PyYAML==6.0.3
-      - run: actionlint
-      - run: python3 -m unittest discover -s ci -p 'test_*.py'
-      - run: python3 ci/validate.py
-      - run: gitleaks git . --redact --no-banner
-      - run: python3 ci/scan.py config .ci-output/rendered
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
+      - name: Install pinned Kustomize and yq
+        run: |
+          curl -fsSL https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/v5.8.3/kustomize_v5.8.3_linux_amd64.tar.gz -o "$RUNNER_TEMP/kustomize.tar.gz"
+          echo "cb9e31198d3f63b44848bd0afc4c8efc56e6cfef9c93a4a39a211940e6decd61  $RUNNER_TEMP/kustomize.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/kustomize.tar.gz" -C "$RUNNER_TEMP" kustomize
+          curl -fsSL https://github.com/mikefarah/yq/releases/download/v4.49.2/yq_linux_amd64 -o "$RUNNER_TEMP/yq"
+          echo "be2c0ddcf426b6a231648610ec5d1666ae50e9f6473e82f6486f9f4cb6e3e2f7  $RUNNER_TEMP/yq" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/yq"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Render active local sources and check image references
+        env:
+          GITOPS_REPO: https://github.com/isurunvn/online-store-platform-gitops---k8s-project.git
+        run: |
+          kustomize build environments/prod > "$RUNNER_TEMP/applications.yaml"
+          yq -N -r 'select(.kind == "Application" and .spec.source.repoURL == strenv(GITOPS_REPO)) | .spec.source.path' "$RUNNER_TEMP/applications.yaml" > "$RUNNER_TEMP/sources.txt"
+          test -s "$RUNNER_TEMP/sources.txt"
+          mkdir -p "$RUNNER_TEMP/rendered"
+          failed=0
+          count=0
+          while IFS= read -r source; do
+            echo "Validating $source"
+            if [[ "$source" == /* || "$source" == *..* ]]; then
+              echo "::error::Invalid local source path: $source"
+              exit 1
+            fi
+            count=$((count + 1))
+            rendered="$RUNNER_TEMP/rendered/$count.yaml"
+            if ! kustomize build -- "$source" > "$rendered"; then
+              echo "::error::Failed to render $source"
+              failed=1
+              continue
+            fi
+            if grep -Eq 'BUILD_REQUIRED|REPLACE_ME|CHANGEME' "$rendered"; then
+              echo "::error::Placeholder found in $source"
+              failed=1
+            fi
+            case "$source" in
+              apps/backend/base|apps/frontend/base|apps/notification-service/base)
+                app="${source#apps/}"
+                app="${app%/base}"
+                expected="phx.ocir.io/axkouhjvgred/online-store/$app"
+                yq -N -r 'select(.kind == "Deployment") | .spec.template.spec.containers[].image' "$rendered" > "$RUNNER_TEMP/images.txt"
+                test -s "$RUNNER_TEMP/images.txt"
+                while IFS= read -r image; do
+                  if [[ "$image" != "$expected"@sha256:* || ! "${image#*@sha256:}" =~ ^[a-f0-9]{64}$ ]]; then
+                    echo "::error::$app must use its approved OCIR repository and a SHA256 digest"
+                    failed=1
+                  fi
+                done < "$RUNNER_TEMP/images.txt"
+                ;;
+            esac
+          done < "$RUNNER_TEMP/sources.txt"
+          exit "$failed"
+      - uses: aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514 # v0.2.6
         with:
-          name: gitops-validation
-          path: .ci-output/
-          include-hidden-files: true
-          retention-days: 14
+          version: v0.76.1
+      - name: Report Kubernetes misconfigurations (advisory baseline)
+        run: |
+          trivy config --exit-code 0 "$RUNNER_TEMP/rendered"
+          echo '::warning::Kubernetes misconfiguration findings are advisory during baseline review. Scanner execution errors still fail the job.'

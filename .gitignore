@@ -5,5 +5,5 @@
 __pycache__/
 *.pyc
 
-# Local CI reports may contain private metadata.
+# Local validation reports (not committed).
 .ci-output/
