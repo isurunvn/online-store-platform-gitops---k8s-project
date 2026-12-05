@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: 
+  - apps/platform-namespaces.yaml
+  - apps/postgresql.yaml
+  - apps/rabbitmq.yaml
+  - apps/keycloak.yaml
+  - apps/nginx-gateway-fabric.yaml
+  - apps/online-store-gateway.yaml
+  - apps/backend.yaml
+  - apps/notification-service.yaml
+  - apps/frontend.yaml
