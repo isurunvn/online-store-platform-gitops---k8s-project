@@ -34,7 +34,7 @@ spec:
         envFrom:
         - configMapRef:
             name: notification-service-config
-        image: phx.ocir.io/axkouhjvgred/online-store/notification-service@sha256:a5722c5291dd0ea421d8191c791f6377ffb72d3796e488cc541c5be847cf8a8a
+        image: ghcr.io/isurunvn/online-store-notification-service@sha256:f8dca4a1c23f6934f104b531576b0d5f4533040a153288ca8e7c98642d84fb36
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 6
@@ -74,8 +74,6 @@ spec:
             port: http
           periodSeconds: 10
           timeoutSeconds: 3
-      imagePullSecrets:
-      - name: ocir-pull-secret
       securityContext:
         runAsGroup: 10001
         runAsNonRoot: true

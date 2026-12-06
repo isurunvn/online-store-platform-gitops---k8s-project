@@ -20,7 +20,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-      - image: phx.ocir.io/axkouhjvgred/online-store/frontend@sha256:dffbc44f87738de9fe28f9ce1e0d3589fd357eaa33392db4b40ff24c39f0f14b
+      - image: ghcr.io/isurunvn/online-store-frontend@sha256:76ab4f396bca7ee87bcabf193b5a0c54fc90ddf9b963eeca37dce0a07bf1e151
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 6
@@ -60,8 +60,6 @@ spec:
             port: http
           periodSeconds: 10
           timeoutSeconds: 3
-      imagePullSecrets:
-      - name: ocir-pull-secret
       securityContext:
         seccompProfile:
           type: RuntimeDefault
