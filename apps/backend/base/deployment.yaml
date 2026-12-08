@@ -19,8 +19,6 @@ spec:
         app.kubernetes.io/name: backend
     spec:
       automountServiceAccountToken: false
-      imagePullSecrets:
-        - name: ocir-pull-secret
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -29,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backend
-          image: phx.ocir.io/axkouhjvgred/online-store/backend@sha256:3053d3e2c6581eaab007c9282d9b618d20e63a33a828af4c40451cfa407717be
+          image: ghcr.io/isurunvn/online-store-backend@sha256:55059f50b9a60247678120f59ba0f8eaa9ae56a6b881980b7ac860e023d0c852
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

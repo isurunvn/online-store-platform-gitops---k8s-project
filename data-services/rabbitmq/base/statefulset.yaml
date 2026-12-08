@@ -82,7 +82,7 @@ spec:
       spec:
         accessModes:
           - ReadWriteOnce
-        storageClassName: oci-bv
+        storageClassName: local-path
         resources:
           requests:
-            storage: 50Gi
+            storage: 2Gi

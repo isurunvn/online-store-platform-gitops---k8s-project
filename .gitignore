@@ -4,3 +4,6 @@
 
 __pycache__/
 *.pyc
+
+# Local validation reports (not committed).
+.ci-output/
