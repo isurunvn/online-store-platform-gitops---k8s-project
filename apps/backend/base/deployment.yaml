@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backend
-          image: ghcr.io/isurunvn/online-store-backend@sha256:3c655ea635923026ee2e426c3a51bf72295b19e7c60b51f4b904a4a32593062b
+          image: ghcr.io/isurunvn/online-store-backend@sha256:55059f50b9a60247678120f59ba0f8eaa9ae56a6b881980b7ac860e023d0c852
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
