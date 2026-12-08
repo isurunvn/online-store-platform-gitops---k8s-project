@@ -7,7 +7,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/isurunvn/online-store-platform-gitops---k8s-project.git
-    targetRevision: k3s-vm
+    targetRevision: main
     path: clusters/oke-prod/namespaces
   destination:
     server: https://kubernetes.default.svc
