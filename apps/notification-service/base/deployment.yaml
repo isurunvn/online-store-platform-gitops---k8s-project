@@ -34,7 +34,7 @@ spec:
         envFrom:
         - configMapRef:
             name: notification-service-config
-        image: ghcr.io/isurunvn/online-store-notification-service@sha256:f8dca4a1c23f6934f104b531576b0d5f4533040a153288ca8e7c98642d84fb36
+        image: ghcr.io/isurunvn/online-store-notification-service@sha256:6625226b4cb6151425ca932f573830d9ba89f645818d9db66e96a5943f454dff
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 6
