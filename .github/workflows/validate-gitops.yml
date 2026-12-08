@@ -31,7 +31,7 @@ jobs:
         env:
           GITOPS_REPO: https://github.com/isurunvn/online-store-platform-gitops---k8s-project.git
         run: |
-          kustomize build environments/prod > "$RUNNER_TEMP/applications.yaml"
+          kustomize build environments/k3s-vm > "$RUNNER_TEMP/applications.yaml"
           yq -N -r 'select(.kind == "Application" and .spec.source.repoURL == strenv(GITOPS_REPO)) | .spec.source.path' "$RUNNER_TEMP/applications.yaml" > "$RUNNER_TEMP/sources.txt"
           test -s "$RUNNER_TEMP/sources.txt"
           mkdir -p "$RUNNER_TEMP/rendered"
@@ -58,12 +58,12 @@ jobs:
               apps/backend/base|apps/frontend/base|apps/notification-service/base)
                 app="${source#apps/}"
                 app="${app%/base}"
-                expected="phx.ocir.io/axkouhjvgred/online-store/$app"
+                expected="ghcr.io/isurunvn/online-store-$app"
                 yq -N -r 'select(.kind == "Deployment") | .spec.template.spec.containers[].image' "$rendered" > "$RUNNER_TEMP/images.txt"
                 test -s "$RUNNER_TEMP/images.txt"
                 while IFS= read -r image; do
                   if [[ "$image" != "$expected"@sha256:* || ! "${image#*@sha256:}" =~ ^[a-f0-9]{64}$ ]]; then
-                    echo "::error::$app must use its approved OCIR repository and a SHA256 digest"
+                    echo "::error::$app must use its approved GHCR repository and a SHA256 digest"
                     failed=1
                   fi
                 done < "$RUNNER_TEMP/images.txt"
