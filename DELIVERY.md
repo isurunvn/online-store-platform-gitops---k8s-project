@@ -1,7 +1,7 @@
 # Simple GitOps delivery
 
-1. Publish an application manually with its `build-image.yml`. It scans an ARM64
-   archive before pushing and prints the immutable deployment reference.
+1. Publish an application manually with its `build-image.yml`. It scans the ARM64
+   image before pushing, then opens a deployment pull request here.
 2. In a GitOps branch, replace only that application's `image:` in
    `apps/<application>/base/deployment.yaml`. Open a PR and include the publishing
    run link and scan result. Do not use `BUILD_REQUIRED`, tags or invented digests.
