@@ -21,3 +21,4 @@ spec:
                 values:
                   - identity
                   - online-store
+                  - platform
