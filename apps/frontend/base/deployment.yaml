@@ -20,7 +20,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-      - image: ghcr.io/isurunvn/online-store-frontend@sha256:0a189c3df94a549f3681eb8f897de16017646db81446da2bd1fa72bbbf419515
+      - image: ghcr.io/isurunvn/online-store-frontend@sha256:136471030d2b4fac0ae801d23880f42ac84eef8029d7061c83b5175a31c6e020
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 6
