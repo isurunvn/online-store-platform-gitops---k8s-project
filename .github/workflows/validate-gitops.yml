@@ -1,4 +1,3 @@
-# Checks the Kubernetes files before they reach main (and therefore the cluster).
 name: Validate GitOps
 
 on:
@@ -18,14 +17,12 @@ jobs:
 
     steps:
       - name: Get the code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
 
-      # kubectl and yq are already installed on GitHub's machines.
       - name: Check that every folder Argo CD uses can be built
         run: |
-          # Read the folder of each app from the Argo CD app files.
           folders=$(yq -N '.spec.source.path | select(. != null)' environments/k3s-vm/apps/*.yaml)
           test -n "$folders"
 
@@ -51,7 +48,7 @@ jobs:
           done
 
       - name: Install Trivy (the scanner)
-        uses: aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514 # v0.2.6
+        uses: aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514
         with:
           version: v0.76.1
 
