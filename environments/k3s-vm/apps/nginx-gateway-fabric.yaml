@@ -21,7 +21,21 @@ spec:
               cpu: 300m
               memory: 512Mi
         nginx:
+          patches:
+            - type: StrategicMerge
+              value:
+                spec:
+                  strategy:
+                    type: RollingUpdate
+                    rollingUpdate:
+                      maxSurge: 0
+                      maxUnavailable: 1
           container:
+            hostPorts:
+              - port: 80
+                containerPort: 80
+              - port: 443
+                containerPort: 443
             resources:
               requests:
                 cpu: 100m
