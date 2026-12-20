@@ -17,6 +17,8 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: backend
+      annotations:
+        online-store/config-version: "2"
     spec:
       automountServiceAccountToken: false
       securityContext:
