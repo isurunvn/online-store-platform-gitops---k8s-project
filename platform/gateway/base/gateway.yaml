@@ -22,3 +22,24 @@ spec:
                   - identity
                   - online-store
                   - platform
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: 129-146-164-180.sslip.io
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: online-store-tls
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values:
+                  - identity
+                  - online-store

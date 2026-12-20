@@ -8,7 +8,6 @@ spec:
   - kind: Gateway
     name: online-store-gateway
     namespace: platform
-    sectionName: http
   rules:
   - matches:
     - path:
