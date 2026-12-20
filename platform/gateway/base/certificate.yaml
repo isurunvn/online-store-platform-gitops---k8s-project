@@ -9,4 +9,4 @@ spec:
     - 129-146-164-180.sslip.io
   issuerRef:
     kind: ClusterIssuer
-    name: letsencrypt-staging
+    name: letsencrypt-prod
