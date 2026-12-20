@@ -31,10 +31,10 @@
       "serviceAccountsEnabled": false,
       "fullScopeAllowed": true,
       "redirectUris": [
-        "http://localhost:5173/*"
+        "https://129-146-164-180.sslip.io/*"
       ],
       "webOrigins": [
-        "http://localhost:5173"
+        "https://129-146-164-180.sslip.io"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256"
